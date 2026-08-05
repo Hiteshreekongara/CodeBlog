@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Blog | CodeBlog</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+<header>
+    <nav class="navbar">
+        <div class="logo">CodeBlog</div>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="login.html">Logout</a></li>
+        </ul>
+    </nav>
+</header>
+
+<div class="auth-container">
+
+    <div class="auth-box">
+
+        <h2>Create Blog</h2>
+
+        <form id="blogForm">
+
+            <input
+                type="text"
+                id="title"
+                placeholder="Blog Title"
+                required>
+
+            <input
+                type="text"
+                id="author"
+                placeholder="Author Name"
+                required>
+
+            <input
+                type="text"
+                id="category"
+                placeholder="Category"
+                required>
+
+            <input
+                type="url"
+                id="image"
+                placeholder="Image URL">
+
+            <textarea
+                id="description"
+                placeholder="Write your blog here..."
+                rows="6"
+                required></textarea>
+
+            <button type="submit">
+                Publish Blog
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="js/blog.js"></script>
+
+</body>
+</html>
