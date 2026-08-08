@@ -108,6 +108,7 @@ if (registerForm) {
 
 function logout() {
     localStorage.removeItem("token");
-    alert("Logged out successfully!");
+    localStorage.removeItem("user");
+
     window.location.href = "login.html";
 }

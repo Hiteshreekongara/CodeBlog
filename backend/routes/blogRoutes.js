@@ -40,11 +40,13 @@ router.post("/", authMiddleware, async (req, res) => {
 
 
 // ===============================
-// GET ALL BLOGS
+// GET LOGGED-IN USER'S BLOGS
 // ===============================
 router.get("/", authMiddleware, async (req, res) => {
   try {
-    const blogs = await Blog.find().sort({ createdAt: -1 });
+    const blogs = await Blog.find({
+      authorId: req.user.id
+    }).sort({ createdAt: -1 });
 
     res.status(200).json({
       blogs: blogs
