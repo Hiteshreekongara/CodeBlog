@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const mongoose = require("mongoose");
 
 const authRoutes = require("./routes/authRoutes");
 const blogRoutes = require("./routes/blogRoutes");
@@ -9,11 +10,21 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// MongoDB Connection
+mongoose
+  .connect("mongodb://127.0.0.1:27017/codeblog")
+  .then(() => {
+    console.log("MongoDB connected successfully!");
+  })
+  .catch((error) => {
+    console.error("MongoDB connection failed:", error);
+  });
+
 // Home route
 app.get("/", (req, res) => {
-    res.json({
-        message: "CodeBlog Backend is running!"
-    });
+  res.json({
+    message: "CodeBlog Backend is running!"
+  });
 });
 
 // Authentication routes
@@ -25,5 +36,5 @@ app.use("/api/blogs", blogRoutes);
 const PORT = 5000;
 
 app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+  console.log(`Server running on http://localhost:${PORT}`);
 });
