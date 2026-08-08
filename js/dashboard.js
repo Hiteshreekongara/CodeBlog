@@ -1,57 +1,91 @@
 const blogContainer = document.getElementById("blogContainer");
 
-const blogs = JSON.parse(localStorage.getItem("blogs")) || [];
+async function loadBlogs() {
 
-if (blogs.length === 0) {
+    const token = localStorage.getItem("token");
 
-    blogContainer.innerHTML = `
-        <p style="font-size:20px;color:gray;">
-            No blogs available. Create your first blog!
-        </p>
-    `;
+    // Check login
+    if (!token) {
+        alert("Please login first.");
+        window.location.href = "login.html";
+        return;
+    }
 
-} else {
+    try {
 
-    blogs.forEach((blog, index) => {
+        const response = await fetch("http://localhost:5000/api/blogs", {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
 
-        const card = document.createElement("div");
+        const data = await response.json();
 
-        card.classList.add("blog-card");
+        if (!response.ok) {
+            alert(data.message || "Failed to load blogs.");
+            return;
+        }
 
-        card.innerHTML = `
-            ${blog.image ? `<img src="${blog.image}" alt="Blog Image">` : ""}
+        const blogs = data.blogs || data;
 
-            <h3>${blog.title}</h3>
+        // No blogs
+        if (!blogs || blogs.length === 0) {
 
-            <p><strong>Author:</strong> ${blog.author}</p>
+            blogContainer.innerHTML = `
+                <p style="font-size:20px;color:gray;">
+                    No blogs available. Create your first blog!
+                </p>
+            `;
 
-            <p><strong>Category:</strong> ${blog.category}</p>
+            return;
+        }
 
-            <p>${blog.description}</p>
+        // Clear container
+        blogContainer.innerHTML = "";
 
-            <button class="delete-btn" data-index="${index}">
-                Delete
-            </button>
-        `;
+        // Display blogs
+        blogs.forEach((blog) => {
 
-        blogContainer.appendChild(card);
+            const card = document.createElement("div");
 
-    });
+            card.classList.add("blog-card");
 
-    document.querySelectorAll(".delete-btn").forEach(button => {
+            card.innerHTML = `
+                <h3>${blog.title}</h3>
 
-        button.addEventListener("click", function () {
+                <p>
+                    <strong>Author:</strong>
+                    ${blog.authorEmail || "Unknown"}
+                </p>
 
-            const index = this.dataset.index;
+                <p>
+                    ${blog.content}
+                </p>
 
-            blogs.splice(index, 1);
+                <p>
+                    <small>
+                        Created: ${new Date(blog.createdAt).toLocaleString()}
+                    </small>
+                </p>
+            `;
 
-            localStorage.setItem("blogs", JSON.stringify(blogs));
-
-            location.reload();
+            blogContainer.appendChild(card);
 
         });
 
-    });
+    } catch (error) {
 
+        console.error("Load Blogs Error:", error);
+
+        blogContainer.innerHTML = `
+            <p style="color:red;">
+                Unable to connect to backend server.
+            </p>
+        `;
+    }
 }
+
+
+// Load blogs when dashboard opens
+loadBlogs();

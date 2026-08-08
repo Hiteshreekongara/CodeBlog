@@ -2,30 +2,64 @@ const blogForm = document.getElementById("blogForm");
 
 if (blogForm) {
 
-    blogForm.addEventListener("submit", function (e) {
+    blogForm.addEventListener("submit", async function (e) {
 
         e.preventDefault();
 
-        const blog = {
-            title: document.getElementById("title").value,
-            author: document.getElementById("author").value,
-            category: document.getElementById("category").value,
-            image: document.getElementById("image").value,
-            description: document.getElementById("description").value
-        };
+        const title = document.getElementById("title").value.trim();
+        const description = document.getElementById("description").value.trim();
 
-        let blogs = JSON.parse(localStorage.getItem("blogs")) || [];
+        // Check fields
+        if (title === "" || description === "") {
+            alert("Please fill all required fields.");
+            return;
+        }
 
-        blogs.push(blog);
+        // Get JWT token
+        const token = localStorage.getItem("token");
 
-        localStorage.setItem("blogs", JSON.stringify(blogs));
+        if (!token) {
+            alert("Please login first.");
+            window.location.href = "login.html";
+            return;
+        }
 
-        alert("Blog Published Successfully!");
+        try {
 
-        blogForm.reset();
+            const response = await fetch("http://localhost:5000/api/blogs", {
+                method: "POST",
 
-        window.location.href = "dashboard.html";
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
 
+                body: JSON.stringify({
+                    title: title,
+                    content: description
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert(data.message || "Failed to create blog.");
+                return;
+            }
+
+            console.log("Blog created:", data);
+
+            alert("Blog Published Successfully!");
+
+            blogForm.reset();
+
+            window.location.href = "dashboard.html";
+
+        } catch (error) {
+
+            console.error("Create Blog Error:", error);
+
+            alert("Unable to connect to backend server.");
+        }
     });
-
 }
