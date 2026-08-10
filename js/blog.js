@@ -26,7 +26,7 @@ if (blogForm) {
 
         try {
 
-            const response = await fetch("http://localhost:5000/api/blogs", {
+            const response = await fetch("https://codeblog-api-3280.onrender.com/api/blogs", {
                 method: "POST",
 
                 headers: {
